@@ -1,0 +1,88 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "roomDirectory": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/)",
+        ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/) && ((!data.exists() && newData.child('hostId').val() === auth.uid && newData.child('roomCode').val() === $code && newData.child('status').val() === 'lobby') || (data.child('hostId').val() === auth.uid && newData.child('hostId').val() === auth.uid && newData.child('roomCode').val() === $code && newData.child('status').val() === 'ended'))",
+        ".validate": "newData.hasChildren(['roomCode','hostId','status'])"
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && (data.child('hostId').val() === auth.uid || data.child('players').child(auth.uid).exists())",
+        ".write": "auth != null && !data.exists() && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/) && newData.child('roomCode').val() === $code && newData.child('hostId').val() === auth.uid && newData.child('status').val() === 'lobby' && newData.child('currentDay').val() === 0 && newData.child('currentPhase').val() === 'lobby' && !newData.child('players').exists()",
+        "roomCode": {
+          ".write": false
+        },
+        "hostId": {
+          ".write": false
+        },
+        "hostName": {
+          ".write": false
+        },
+        "createdAt": {
+          ".write": false
+        },
+        "status": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()",
+          ".validate": "newData.val() === 'lobby' || newData.val() === 'running' || newData.val() === 'paused' || newData.val() === 'ended'"
+        },
+        "settings": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()"
+        },
+        "currentDay": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()"
+        },
+        "currentPhase": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()"
+        },
+        "players": {
+          ".write": "auth != null && (!data.child(auth.uid).exists() || newData.child(auth.uid).val() === data.child(auth.uid).val()) && newData.child(auth.uid).exists() && data.parent().child('status').val() !== 'ended' && (data.parent().child('status').val() === 'lobby' || data.child(auth.uid).exists())",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('status').val() !== 'ended' && (data.exists() || data.parent().parent().child('status').val() === 'lobby')",
+            ".validate": "newData.child('uid').val() === $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('avatar').isNumber() && newData.child('avatar').val() >= 0 && newData.child('avatar').val() < 12 && newData.child('online').isBoolean()"
+          }
+        },
+        "playerSessions": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('players').child($uid).exists() && data.parent().parent().child('status').val() !== 'ended'",
+            ".validate": "newData.child('uid').val() === $uid && newData.child('playerId').val() === $uid"
+          }
+        },
+        "heartbeat": {
+          "hostLastSeen": {
+            ".write": "auth != null && auth.uid === data.parent().parent().child('hostId').val()"
+          }
+        },
+        "events": {
+          "$eventId": {
+            ".write": "auth != null && auth.uid === data.parent().parent().child('hostId').val() && !data.exists()",
+            ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 150 && newData.child('at').isNumber()"
+          }
+        },
+        "goods": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val() && data.parent().child('status').val() === 'lobby'"
+        },
+        "phaseEndsAt": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()"
+        },
+        "remainingMs": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()"
+        },
+        "surprise": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostId').val()"
+        },
+        "economy": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('players').child($uid).exists() && data.parent().parent().child('status').val() === 'running'"
+          }
+        },
+        "$other": {
+          ".write": false
+        }
+      }
+    }
+  }
+}
